@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legion $$ Allocation <3</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Courier New', monospace;
+            color: #ff4444;
+        }
+
+        .title {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px #ff4444;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .counter-display {
+            font-size: 4em;
+            font-weight: bold;
+            margin-bottom: 40px;
+            padding: 20px 40px;
+            background: rgba(255, 68, 68, 0.1);
+            border: 2px solid #ff4444;
+            border-radius: 15px;
+            text-shadow: 0 0 15px #ff4444;
+            min-width: 300px;
+            text-align: center;
+        }
+
+        .click-button {
+            width: 200px;
+            height: 200px;
+            background: #000;
+            border: 3px solid #ff4444;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .click-button:hover {
+            border-color: #ff6666;
+            box-shadow: 0 0 30px rgba(255, 68, 68, 0.5);
+            transform: scale(1.05);
+        }
+
+        .click-button:active {
+            transform: scale(0.95);
+            box-shadow: 0 0 40px rgba(255, 68, 68, 0.8);
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            background-image: url('https://pbs.twimg.com/profile_images/1959926121056567296/dasoyfL-_400x400.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 10px;
+            transform: scale(0.8);
+            transition: all 0.2s ease;
+        }
+
+        .click-button:hover .logo {
+            transform: scale(0.85);
+            filter: brightness(1.2);
+        }
+
+        .click-button:active .logo {
+            filter: brightness(1.4) saturate(1.2);
+        }
+
+        .click-effect {
+            position: absolute;
+            pointer-events: none;
+            border: 2px solid #ff4444;
+            border-radius: 50%;
+            animation: ripple 0.6s linear;
+        }
+
+        .stats {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 1.2em;
+            color: #ff6666;
+        }
+
+        @keyframes glow {
+            0% { text-shadow: 0 0 20px #ff4444; }
+            100% { text-shadow: 0 0 30px #ff4444, 0 0 40px #ff4444; }
+        }
+
+        @keyframes ripple {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 1;
+            }
+            100% {
+                width: 200px;
+                height: 200px;
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="title">Legion $$ Allocation <3</h1>
+    
+    <div class="counter-display" id="counter">0</div>
+    
+    <div class="click-button" id="clickButton">
+        <div class="logo"></div>
+    </div>
+    
+    <div class="stats">
+        <div>Clicks per session: <span id="sessionClicks">0</span></div>
+        <div>All clicks: <span id="totalClicks">0</span></div>
+    </div>
+
+    <script>
+        let count = 0;
+        let sessionCount = 0;
+        
+        // Wczytaj zapisaną wartość z localStorage (jeśli istnieje)
+        const savedCount = localStorage.getItem('legionCounter');
+        if (savedCount) {
+            count = parseInt(savedCount);
+            document.getElementById('counter').textContent = count;
+            document.getElementById('totalClicks').textContent = count;
+        }
+
+        const button = document.getElementById('clickButton');
+        const counter = document.getElementById('counter');
+        const sessionClicksDisplay = document.getElementById('sessionClicks');
+        const totalClicksDisplay = document.getElementById('totalClicks');
+
+        button.addEventListener('click', function(e) {
+            // Zwiększ liczniki
+            count++;
+            sessionCount++;
+            
+            // Zaktualizuj wyświetlanie
+            counter.textContent = count;
+            sessionClicksDisplay.textContent = sessionCount;
+            totalClicksDisplay.textContent = count;
+            
+            // Zapisz do localStorage
+            localStorage.setItem('legionCounter', count);
+            
+            // Dodaj efekt wizualny do licznika
+            counter.classList.add('pulse');
+            setTimeout(() => counter.classList.remove('pulse'), 300);
+            
+            // Dodaj efekt ripple
+            const rect = button.getBoundingClientRect();
+            const ripple = document.createElement('div');
+            ripple.classList.add('click-effect');
+            
+            const x = e.clientX - rect.left - 100;
+            const y = e.clientY - rect.top - 100;
+            
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            
+            button.appendChild(ripple);
+            
+            // Usuń efekt po animacji
+            setTimeout(() => {
+                if (ripple.parentNode) {
+                    ripple.parentNode.removeChild(ripple);
+                }
+            }, 600);
+            
+            // Lekka animacja logo
+            const logo = document.querySelector('.logo');
+            logo.style.transform = 'scale(0.9)';
+            setTimeout(() => logo.style.transform = 'scale(0.8)', 150);
+        });
+
+        // Reset licznika sesji przy odświeżeniu strony jest automatyczny
+        // bo sessionCount zaczyna się od 0
+    </script>
+</body>
+</html>
